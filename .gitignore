@@ -1,0 +1,8 @@
+*.env
+*.key
+*.pem
+*.gpg
+*.jks
+*.keystore
+id_rsa*
+known_hosts*

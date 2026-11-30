@@ -1,0 +1,21 @@
+[Unit]
+Description=CoCo Node (@PROFILE@)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=6
+
+[Service]
+Type=simple
+User=root
+ExecStartPre=/usr/local/lib/coco/check-chain-port.sh --p2p @P2P@ --rpc @RPC@
+ExecStart=/usr/local/bin/coco-node @ARGS@
+Restart=on-failure
+RestartSec=10
+LimitNOFILE=65536
+Nice=10
+StandardOutput=append:/var/log/coco/coco-node.log
+StandardError=append:/var/log/coco/coco-node-error.log
+
+[Install]
+WantedBy=multi-user.target
