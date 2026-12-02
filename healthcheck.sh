@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 RPC="${RPC:-http://127.0.0.1:9944}"
-EXPECTED_SPEC="${EXPECTED_SPEC:-110}"
+EXPECTED_SPEC="${EXPECTED_SPEC:-111}"
 MAX_FINALITY_GAP="${MAX_FINALITY_GAP:-50}"
 while [ $# -gt 0 ]; do
   case "$1" in

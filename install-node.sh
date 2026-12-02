@@ -10,6 +10,7 @@ BASE="/var/lib/coco-chain"
 CHAIN_SPEC="/etc/coco/mainnet-spec.json"
 P2P=30333
 RPC=9944
+SHA256=""
 PEERS=()
 DRY=0
 START=1
@@ -24,6 +25,7 @@ usage: $0 --binary PATH --profile validator|full [options]
   --chain-spec PATH    default /etc/coco/mainnet-spec.json
   --p2p-port N         default 30333
   --rpc-port N         default 9944
+  --sha256 HASH        required binary SHA-256 (or place PATH.sha256)
   --peer MULTIADDR     reserved peer, repeatable
   --dry-run            print actions only
   --no-start           install but do not start
@@ -38,6 +40,7 @@ while [ $# -gt 0 ]; do
     --chain-spec) CHAIN_SPEC="$2"; shift 2 ;;
     --p2p-port) P2P="$2"; shift 2 ;;
     --rpc-port) RPC="$2"; shift 2 ;;
+    --sha256) SHA256="$2"; shift 2 ;;
     --peer) PEERS+=("$2"); shift 2 ;;
     --dry-run) DRY=1; shift ;;
     --no-start) START=0; shift ;;
@@ -48,6 +51,26 @@ done
 
 [ -n "$BINARY" ] || { echo "--binary required" >&2; usage; exit 2; }
 [ -x "$BINARY" ] || { echo "binary not executable: $BINARY" >&2; exit 2; }
+
+# Refuse to install an unverified binary. The release ships a sidecar
+# "<binary>.sha256"; --sha256 can also be supplied explicitly.
+if [ -z "$SHA256" ] && [ -f "$BINARY.sha256" ]; then
+  SHA256="$(awk 'NR==1 {print $1}' "$BINARY.sha256")"
+fi
+if [ -z "$SHA256" ]; then
+  echo "REFUSING install: no SHA-256 supplied and no $BINARY.sha256 sidecar" >&2
+  echo "Use --sha256 <hash> or download the official release checksum." >&2
+  exit 5
+fi
+SHA256="${SHA256#sha256:}"
+ACTUAL_SHA="$(sha256sum "$BINARY" | awk '{print $1}')"
+if [ "$ACTUAL_SHA" != "$SHA256" ]; then
+  echo "REFUSING install: binary SHA-256 mismatch" >&2
+  echo "expected $SHA256" >&2
+  echo "actual   $ACTUAL_SHA" >&2
+  exit 5
+fi
+echo "verified binary sha256 $ACTUAL_SHA"
 case "$PROFILE" in validator|full) ;; *) echo "profile must be validator or full" >&2; exit 2 ;; esac
 if [ "$PROFILE" = "validator" ]; then
   KEYDIR="$BASE/chains/coco-mainnet/keystore"
