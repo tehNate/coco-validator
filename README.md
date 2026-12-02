@@ -5,7 +5,7 @@ conservative: no seeds, no `setCode`, no automatic key generation.
 
 **Current mainnet:** **spec 111**, genesis
 `0xb5fa1bef946096bd2cf814d3a284702583b248f4db8d8d1e13dc027239dd0e2f`.
-The pinned mainnet genesis chain spec is in
+The pinned mainnet genesis chain spec (genesis runtime spec 104, upgraded on-chain to spec 111) is in
 [`chain-spec/mainnet-spec.json`](chain-spec/mainnet-spec.json) (it syncs
 forward to spec 111) and includes the public bootnodes
 `178.105.182.110:30333` and `37.27.192.166:30333`.
